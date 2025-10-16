@@ -1,10 +1,9 @@
 import os
-import json
+import pandas as pd
 import requests
 from pathlib import Path
 from typing import List, Dict
 import time
-from dotenv import load_dotenv
 
 class TMDBMovieFetcher:
     def __init__(self, api_key: str):
@@ -123,11 +122,18 @@ class TMDBMovieFetcher:
         
         return movies_data
     
-    def save_to_json(self, data: List[Dict], output_file: str = "dataset.json"):
+    def save_to_csv(self, data: List[Dict], output_file: str = "dataset.csv"):
         try:
-            with open(output_file, 'w', encoding='utf-8') as f:
-                json.dump(data, f, indent=2, ensure_ascii=False)
+            df = pd.DataFrame(data)
+            
+            df['genres'] = df['genres'].apply(lambda x: ' '.join(x) if isinstance(x, list) else '')
+            df['keywords'] = df['keywords'].apply(lambda x: ' '.join(x) if isinstance(x, list) else '')
+            df['cast'] = df['cast'].apply(lambda x: ' '.join(x) if isinstance(x, list) else '')
+            df['production_companies'] = df['production_companies'].apply(lambda x: ' '.join(x) if isinstance(x, list) else '')
+            df['production_countries'] = df['production_countries'].apply(lambda x: ' '.join(x) if isinstance(x, list) else '')
+            df['spoken_languages'] = df['spoken_languages'].apply(lambda x: ' '.join(x) if isinstance(x, list) else '')
+            
+            df.to_csv(output_file, index=False, encoding='utf-8')
             print(f"\n✓ Successfully saved {len(data)} movies to {output_file}")
         except Exception as e:
-            print(f"Error saving to JSON: {str(e)}")
-
+            print(f"Error saving to CSV: {str(e)}") 

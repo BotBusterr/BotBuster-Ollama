@@ -11,7 +11,6 @@ def main():
         return
     
     TXT_DIRECTORY = "."
-    OUTPUT_FILE = "dataset.json"
     
     fetcher = TMDBMovieFetcher(API_KEY)
     
@@ -27,8 +26,8 @@ def main():
     movies_data = fetcher.fetch_all_movies(movie_titles)
     
     if movies_data:
-        fetcher.save_to_json(movies_data, OUTPUT_FILE)
-        print(f"\nDataset ready for training: {OUTPUT_FILE}")
+        fetcher.save_to_csv(movies_data)
+        print(f"\nDataset ready for training!")
         print(f"Total movies processed: {len(movies_data)}/{len(movie_titles)}")
     else:
         print("No movie data was fetched!")
