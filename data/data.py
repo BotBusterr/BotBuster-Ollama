@@ -133,7 +133,7 @@ class TMDBMovieFetcher:
             df['production_countries'] = df['production_countries'].apply(lambda x: ' '.join(x) if isinstance(x, list) else '')
             df['spoken_languages'] = df['spoken_languages'].apply(lambda x: ' '.join(x) if isinstance(x, list) else '')
             
-            df.to_csv(output_file, index=False, encoding='utf-8')
+            df.to_csv(output_file, index=False, encoding='utf-8', quoting=1)
             print(f"\n✓ Successfully saved {len(data)} movies to {output_file}")
         except Exception as e:
-            print(f"Error saving to CSV: {str(e)}") 
+            print(f"Error saving to CSV: {str(e)}")
