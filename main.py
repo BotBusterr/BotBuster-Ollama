@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from data.data import TMDBMovieFetcher
+from model.model import MovieRecommender
 
 def main():
     load_dotenv()
@@ -11,7 +12,6 @@ def main():
         return
     
     TXT_DIRECTORY = "."
-    
     fetcher = TMDBMovieFetcher(API_KEY)
     
     print("Reading movie titles from .txt files...")
@@ -29,9 +29,16 @@ def main():
         fetcher.save_to_csv(movies_data)
         print(f"\nDataset ready for training!")
         print(f"Total movies processed: {len(movies_data)}/{len(movie_titles)}")
+        
+        print("\nBuilding recommendation model...")
+        recommender = MovieRecommender(catalog_path="data/movies.csv", user_path="dataset.csv")
+        recommender.fit()
+        recs = recommender.recommend(top_n=10)
+        
+        print("\nTop Recommendations:")
+        print(recs.to_string(index=False))
     else:
         print("No movie data was fetched!")
-
 
 if __name__ == "__main__":
     main()
