@@ -53,7 +53,7 @@ def main():
         print(f"🎬 {row['title']}")
         print(f"Why watch: {reason}")
         if overview:
-            print(f"Overview: {overview}...\n")
+            print(f"Overview: {overview}...\n") 
 
 if __name__ == "__main__":
     main()
