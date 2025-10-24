@@ -112,4 +112,4 @@ class TMDBMovieFetcher:
             df.to_csv(output_file, index=False, encoding="utf-8", quoting=1)
             print(f"\n✓ Successfully saved {len(data)} movies to {output_file}")
         except Exception as e:
-            print(f"Error saving to CSV: {e}")
+            print(f"Error saving to CSV: {e}") 
