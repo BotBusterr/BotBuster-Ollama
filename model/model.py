@@ -93,8 +93,12 @@ class MovieRecommender:
             result = pd.DataFrame(out)
         else:
             result = ranked.head(top_n)
-        cols = [self.id_col, self.title_col, "genres", "keywords", "director", "vote_average", "popularity", "content_score", "hybrid_score"]
+        cols = [self.id_col, self.title_col, "genres", "keywords", "director",
+                "cast", "overview", "vote_average", "popularity",
+                "content_score", "hybrid_score"]
         return result[cols]
+
+
 
     def recommend_by_seed(self, seed_titles: List[str], top_n: int = 20, exclude_liked: bool = True) -> pd.DataFrame:
         if not seed_titles:
