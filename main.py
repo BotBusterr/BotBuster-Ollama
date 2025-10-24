@@ -42,7 +42,7 @@ def main():
         print(f"Total movies processed: {len(movies_data)}/{len(movie_titles)}")
     
     print("\nBuilding recommendation model...")
-    recommender = MovieRecommender(catalog_path="data/movies.csv", user_path="dataset.csv")
+    recommender = MovieRecommender(catalog_path="data/movies.csv", user_path="watchlist.csv")
     recommender.fit()
     recs = recommender.recommend(top_n=3)
 

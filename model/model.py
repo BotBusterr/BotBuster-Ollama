@@ -6,7 +6,7 @@ from sklearn.preprocessing import MinMaxScaler
 from sklearn.metrics.pairwise import cosine_similarity
 
 class MovieRecommender:
-    def __init__(self, catalog_path="data/movies.csv", user_path="dataset.csv"):
+    def __init__(self, catalog_path="data/movies.csv", user_path="watchlist.csv"):
         self.catalog_path = catalog_path
         self.user_path = user_path
         self.catalog = None

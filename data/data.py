@@ -1,4 +1,5 @@
 import os
+import re
 import pandas as pd
 import aiohttp
 import asyncio
@@ -69,22 +70,30 @@ class TMDBMovieFetcher:
 
     def read_txt_files(self, directory: str = ".") -> List[str]:
         movie_titles = []
-        path = Path(directory)
-        for txt_file in path.glob("*.txt"):
+        watchlist_file = Path(directory) / "watchlist.txt"
+        if watchlist_file.exists():
             try:
-                with open(txt_file, "r", encoding="utf-8") as f:
-                    titles = [line.strip() for line in f if line.strip()]
+                with open(watchlist_file, "r", encoding="utf-8") as f:
+                    titles = []
+                    for line in f:
+                        title = line.strip()
+                        if not title:
+                            continue
+                        title = re.sub(r'^\d+[\.\)]\s*', '', title)
+                        title = re.sub(r'\[.*?\]', '', title).strip()
+                        titles.append(title)
                     movie_titles.extend(titles)
-                    print(f"Read {len(titles)} titles from {txt_file.name}")
+                    print(f"Read {len(titles)} titles from {watchlist_file.name}")
             except Exception as e:
-                print(f"Error reading {txt_file}: {e}")
+                print(f"Error reading {watchlist_file}: {e}")
+        else:
+            print("No watchlist.txt file found.")
         return list(dict.fromkeys(movie_titles))
 
     async def fetch_all_movies(self, titles: List[str]) -> List[Dict]:
-        if Path("dataset.csv").exists():
-            print("✓ dataset.csv already exists, skipping fetch.")
-            return pd.read_csv("dataset.csv").to_dict(orient="records")
-
+        if Path("watchlist.csv").exists():
+            print("✓ watchlist.csv already exists, skipping fetch.")
+            return pd.read_csv("watchlist.csv").to_dict(orient="records")
         movies_data = []
         connector = aiohttp.TCPConnector(limit=10)
         async with aiohttp.ClientSession(connector=connector, headers=self.headers) as session:
@@ -95,7 +104,7 @@ class TMDBMovieFetcher:
                     movies_data.append(movie)
         return movies_data
 
-    def save_to_csv(self, data: List[Dict], output_file: str = "dataset.csv"):
+    def save_to_csv(self, data: List[Dict], output_file: str = "watchlist.csv"):
         try:
             df = pd.DataFrame(data)
             for col in ["genres", "keywords", "cast", "production_companies", "production_countries", "spoken_languages"]:
