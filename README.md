@@ -53,4 +53,4 @@ CinePy is a Python-based movie recommendation system that fetches data from TMDB
 - Recommendations are printed in the console.
 
 ## License
-This project is licensed under the MIT License.
+This project is licensed under the Apache License 2.0.
