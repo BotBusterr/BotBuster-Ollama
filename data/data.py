@@ -83,26 +83,38 @@ class TMDBMovieFetcher:
                         title = re.sub(r'\[.*?\]', '', title).strip()
                         titles.append(title)
                     movie_titles.extend(titles)
-                    print(f"Read {len(titles)} titles from {watchlist_file.name}")
             except Exception as e:
                 print(f"Error reading {watchlist_file}: {e}")
-        else:
-            print("No watchlist.txt file found.")
         return list(dict.fromkeys(movie_titles))
 
     async def fetch_all_movies(self, titles: List[str]) -> List[Dict]:
+        existing_data = []
+        existing_titles = set()
+        
         if Path("watchlist.csv").exists():
-            print("✓ watchlist.csv already exists, skipping fetch.")
-            return pd.read_csv("watchlist.csv").to_dict(orient="records")
-        movies_data = []
+            try:
+                df = pd.read_csv("watchlist.csv")
+                existing_data = df.to_dict(orient="records")
+                existing_titles = set(df["title"].tolist())
+            except Exception as e:
+                print(f"Error reading existing watchlist.csv: {e}")
+
+        titles_to_fetch = [t for t in titles if t not in existing_titles]
+        
+        if not titles_to_fetch:
+            return existing_data
+
+        new_movies_data = []
         connector = aiohttp.TCPConnector(limit=10)
         async with aiohttp.ClientSession(connector=connector, headers=self.headers) as session:
-            tasks = [self.search_movie(session, title) for title in titles]
+            tasks = [self.search_movie(session, title) for title in titles_to_fetch]
             for coro in asyncio.as_completed(tasks):
                 movie = await coro
                 if movie:
-                    movies_data.append(movie)
-        return movies_data
+                    new_movies_data.append(movie)
+        
+        combined_data = existing_data + new_movies_data
+        return combined_data
 
     def save_to_csv(self, data: List[Dict], output_file: str = "watchlist.csv"):
         try:
@@ -110,6 +122,5 @@ class TMDBMovieFetcher:
             for col in ["genres", "keywords", "cast", "production_companies", "production_countries", "spoken_languages"]:
                 df[col] = df[col].apply(lambda x: " ".join(x) if isinstance(x, list) else "")
             df.to_csv(output_file, index=False, encoding="utf-8", quoting=1)
-            print(f"\n✓ Successfully saved {len(data)} movies to {output_file}")
         except Exception as e:
             print(f"Error saving to CSV: {e}") 
