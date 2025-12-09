@@ -1,11 +1,21 @@
-# Cine-Py
+# BotBuster-Ollama
 
-Lightweight movie recommender using TMDB metadata + Ollama (llama3.2). It selects candidates via TF‑IDF and asks the local LLM to rank and explain the top picks.
+Movie recommender using TMDB metadata + Ollama. It selects candidates via TF-IDF and asks the local LLM to rank and explain the top picks.
 
-## Setup (Windows PowerShell)
+## Setup
+
+### Prerequisites
+1. Install Ollama:
+- Download: [OllamaSetup.exe](https://ollama.com/download/OllamaSetup.exe)
+2. Pull a model:
 ```powershell
-git clone https://github.com/n0sync/Cine-Py
-cd Cine-Py
+ollama pull llama3.2:latest
+```
+
+### Installation
+```powershell
+git clone https://github.com/n0sync/BotBuster-Ollama
+cd BotBuster-Ollama
 
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -13,16 +23,25 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Install and prepare Ollama:
-```powershell
-winget install Ollama.Ollama
-ollama pull llama3.2:latest
+### Configuration
+Create a `.env` file in the project root:
+```env
+TMDB_API_KEY=your_api_key_here
+OLLAMA_MODEL=llama3.2:latest
 ```
 
-Run:
+Get your TMDB API key at: https://www.themoviedb.org/settings/api
+
+### Usage
+1. Add movies to `watchlist.txt` (one per line)
+2. Run the recommender:
 ```powershell
 python main.py
 ```
+## Requirements
+- Python 3.8+
+- Ollama running locally
+- TMDB API key
 
 ## License
 Apache License 2.0
