@@ -5,7 +5,7 @@ import pandas as pd
 from pathlib import Path
 from dotenv import load_dotenv
 from data.data import TMDBMovieFetcher
-from ollama import MovieRecommender
+from src.recommender import MovieRecommender
 
 def update_data(api_key):
     fetcher = TMDBMovieFetcher(api_key)
